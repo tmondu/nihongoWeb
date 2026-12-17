@@ -100,6 +100,50 @@ export function getDbPool(): Pool {
       });
 
     pool
+      .execute(
+        `CREATE TABLE IF NOT EXISTS \`forms\` (
+          \`id\` INT AUTO_INCREMENT PRIMARY KEY,
+          \`slug\` VARCHAR(64) NOT NULL,
+          \`title\` VARCHAR(255) NOT NULL,
+          \`description\` TEXT NULL,
+          \`time_limit\` INT NOT NULL DEFAULT 0,
+          \`is_published\` TINYINT(1) NOT NULL DEFAULT 1,
+          \`is_archived\` TINYINT(1) NOT NULL DEFAULT 0,
+          \`allow_multiple_attempts\` TINYINT(1) NOT NULL DEFAULT 0,
+          \`show_result_after_submit\` TINYINT(1) NOT NULL DEFAULT 1,
+          \`shuffle_questions\` TINYINT(1) NOT NULL DEFAULT 0,
+          \`questions\` JSON NOT NULL,
+          \`created_at\` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+          \`updated_at\` TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+          UNIQUE KEY \`uk_forms_slug\` (\`slug\`)
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
+      )
+      .then(() =>
+        pool!.execute(
+          `CREATE TABLE IF NOT EXISTS \`form_submissions\` (
+          \`id\` INT AUTO_INCREMENT PRIMARY KEY,
+          \`form_id\` INT NOT NULL,
+          \`user_id\` INT NOT NULL,
+          \`score\` INT NOT NULL,
+          \`total_points\` INT NOT NULL,
+          \`correct_count\` INT NOT NULL,
+          \`total_questions\` INT NOT NULL,
+          \`percentage\` INT NOT NULL,
+          \`answers\` JSON NOT NULL,
+          \`time_spent\` INT NOT NULL DEFAULT 0,
+          \`created_at\` TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+          INDEX \`idx_form_sub_form\` (\`form_id\`),
+          INDEX \`idx_form_sub_user\` (\`user_id\`),
+          FOREIGN KEY (\`form_id\`) REFERENCES \`forms\` (\`id\`) ON DELETE CASCADE,
+          FOREIGN KEY (\`user_id\`) REFERENCES \`users\` (\`id\`) ON DELETE CASCADE
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;`,
+        ),
+      )
+      .catch(() => {
+        // ignore initialization errors
+      });
+
+    pool
       .execute('ALTER TABLE `kanjis` ADD COLUMN `examples` JSON DEFAULT NULL')
       .catch(() => {
         // ignore if column already exists

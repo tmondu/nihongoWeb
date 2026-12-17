@@ -10,6 +10,7 @@ import {
   LogOut,
   GraduationCap,
   ClipboardCheck,
+  ClipboardList,
   BookMarked,
   BookOpenCheck,
 } from 'lucide-react';
@@ -49,6 +50,11 @@ const NAV_ITEMS = [
     label: 'Bài Tập (Exercises)',
     href: '/exercises',
     icon: ClipboardCheck,
+  },
+  {
+    label: 'Bài Test Ngắn (Forms)',
+    href: '/forms',
+    icon: ClipboardList,
   },
   {
     label: 'Bài Test Đầu Vào',
@@ -104,7 +110,10 @@ export default function Sidebar() {
         </p>
         {NAV_ITEMS.map(item => {
           const Icon = item.icon;
-          const isActive = pathname === item.href;
+          const isActive =
+            item.href === '/'
+              ? pathname === '/'
+              : pathname.startsWith(item.href);
 
           return (
             <Link
