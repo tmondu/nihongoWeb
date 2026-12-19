@@ -13,6 +13,7 @@ interface LessonRow extends RowDataPacket {
   level: string;
   video_url: string;
   video_type: 'grammar' | 'exam_review';
+  exam_term: string;
   order_num: number;
   created_at: string;
 }
@@ -77,7 +78,7 @@ export async function GET(request: NextRequest) {
       conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
     const query = `
-      SELECT id, title, description, level, video_url, video_type, order_num, created_at
+      SELECT id, title, description, level, video_url, video_type, exam_term, order_num, created_at
       FROM lessons
       ${whereClause}
       ORDER BY 

@@ -48,13 +48,6 @@ export const FormA4Paper: React.FC<FormA4PaperProps> = ({
       className='relative mx-auto w-full max-w-3xl overflow-hidden rounded-sm border border-[#1d1d1b]/30 px-5 py-8 shadow-lg sm:px-10 sm:py-12'
       style={{ background: PAPER, color: INK }}
     >
-      <div
-        aria-hidden='true'
-        className='pointer-events-none absolute inset-0 flex items-center justify-center text-[9rem] font-black tracking-widest opacity-[0.035] select-none'
-      >
-        Mondu
-      </div>
-
       <header className='relative mb-8 border-b-2 border-[#1d1d1b] pb-4'>
         <h2 className='pr-24 text-xl leading-snug font-extrabold sm:text-2xl'>
           {title}

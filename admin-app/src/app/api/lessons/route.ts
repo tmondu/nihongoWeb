@@ -13,11 +13,15 @@ interface LessonRow extends RowDataPacket {
   level: string;
   video_url: string;
   video_type: VideoType;
+  exam_term: string;
   order_num: number;
   created_at: string;
 }
 
 const VALID_VIDEO_TYPES: VideoType[] = ['grammar', 'exam_review'];
+const VALID_EXAM_TERMS = ['2026-12', '2026-07'];
+const toExamTerm = (term?: string) =>
+  term && VALID_EXAM_TERMS.includes(term) ? term : VALID_EXAM_TERMS[0];
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
@@ -50,7 +54,7 @@ export async function GET(request: NextRequest) {
       conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
     const [rows] = await pool.execute<LessonRow[]>(
-      `SELECT id, title, description, level, video_url, video_type, order_num, created_at 
+      `SELECT id, title, description, level, video_url, video_type, exam_term, order_num, created_at 
        FROM lessons ${whereClause}        ORDER BY 
           CASE LOWER(level)
             WHEN 'n5' THEN 1
@@ -84,10 +88,12 @@ export async function POST(request: NextRequest) {
       level?: string;
       video_url?: string;
       video_type?: string;
+      exam_term?: string;
       order_num?: number | string;
     };
     const { title, description, level, video_url, video_type, order_num } =
       body;
+    const examTerm = toExamTerm(body.exam_term);
 
     if (!title || !video_url) {
       return NextResponse.json(
@@ -104,14 +110,15 @@ export async function POST(request: NextRequest) {
 
     const pool = getDbPool();
     const [result] = await pool.execute<ResultSetHeader>(
-      `INSERT INTO lessons (title, description, level, video_url, video_type, order_num) 
-       VALUES (?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO lessons (title, description, level, video_url, video_type, exam_term, order_num) 
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
       [
         title.trim(),
         description ? description.trim() : null,
         (level || 'n5').toLowerCase(),
         video_url.trim(),
         safeVideoType,
+        examTerm,
         Number(order_num) || 1,
       ],
     );
@@ -138,10 +145,12 @@ export async function PUT(request: NextRequest) {
       level?: string;
       video_url?: string;
       video_type?: string;
+      exam_term?: string;
       order_num?: number | string;
     };
     const { id, title, description, level, video_url, video_type, order_num } =
       body;
+    const examTerm = toExamTerm(body.exam_term);
 
     if (!id || !title || !video_url) {
       return NextResponse.json(
@@ -159,7 +168,7 @@ export async function PUT(request: NextRequest) {
     const pool = getDbPool();
     const [result] = await pool.execute<ResultSetHeader>(
       `UPDATE lessons 
-       SET title = ?, description = ?, level = ?, video_url = ?, video_type = ?, order_num = ? 
+       SET title = ?, description = ?, level = ?, video_url = ?, video_type = ?, exam_term = ?, order_num = ? 
        WHERE id = ?`,
       [
         title.trim(),
@@ -167,6 +176,7 @@ export async function PUT(request: NextRequest) {
         (level || 'n5').toLowerCase(),
         video_url.trim(),
         safeVideoType,
+        examTerm,
         Number(order_num) || 1,
         id,
       ],

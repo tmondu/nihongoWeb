@@ -26,6 +26,7 @@ interface LessonRecord {
   level: string;
   video_url: string;
   video_type: VideoType;
+  exam_term: string;
   order_num: number;
   created_at: string;
 }
@@ -53,6 +54,7 @@ export default function AdminLessonsPage() {
   const [formTitle, setFormTitle] = useState('');
   const [formLevel, setFormLevel] = useState('n5');
   const [formVideoType, setFormVideoType] = useState<VideoType>('grammar');
+  const [formExamTerm, setFormExamTerm] = useState('2026-12');
   const [formVideoUrl, setFormVideoUrl] = useState('');
   const [formOrderNum, setFormOrderNum] = useState('1');
   const [formDescription, setFormDescription] = useState('');
@@ -94,6 +96,7 @@ export default function AdminLessonsPage() {
     setFormTitle('');
     setFormLevel(level || 'n5');
     setFormVideoType(videoTypeFilter || 'grammar');
+    setFormExamTerm('2026-12');
     setFormVideoUrl('');
     setFormOrderNum((lessons.length + 1).toString());
     setFormDescription('');
@@ -107,6 +110,7 @@ export default function AdminLessonsPage() {
     setFormTitle(item.title);
     setFormLevel(item.level);
     setFormVideoType(item.video_type || 'grammar');
+    setFormExamTerm(item.exam_term || '2026-12');
     setFormVideoUrl(item.video_url);
     setFormOrderNum(item.order_num.toString());
     setFormDescription(item.description || '');
@@ -135,6 +139,7 @@ export default function AdminLessonsPage() {
         level: formLevel,
         video_url: formVideoUrl.trim(),
         video_type: formVideoType,
+        exam_term: formExamTerm,
         order_num: Number(formOrderNum) || 1,
       };
 
@@ -335,6 +340,9 @@ export default function AdminLessonsPage() {
                         )}
                       </td>
                       <td className='px-4 py-3'>
+                        <div className='mb-1 text-[10px] font-bold text-slate-400'>
+                          Kì {item.exam_term?.split('-').reverse().join('/')}
+                        </div>
                         {item.video_type === 'exam_review' ? (
                           <span className='rounded border border-emerald-500/20 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-bold text-emerald-400'>
                             📝 Chữa đề
@@ -475,6 +483,24 @@ export default function AdminLessonsPage() {
                     className='w-full rounded-xl border border-[#26262e] bg-[#18181c] px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none'
                   />
                 </div>
+              </div>
+
+              <div>
+                <label
+                  htmlFor='exam-term'
+                  className='mb-1 block text-xs font-semibold text-slate-300'
+                >
+                  Kì thi *
+                </label>
+                <select
+                  id='exam-term'
+                  value={formExamTerm}
+                  onChange={e => setFormExamTerm(e.target.value)}
+                  className='w-full rounded-xl border border-[#26262e] bg-[#18181c] px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none'
+                >
+                  <option value='2026-12'>Kì thi 12/2026</option>
+                  <option value='2026-07'>Kì thi 07/2026</option>
+                </select>
               </div>
 
               <div>

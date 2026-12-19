@@ -31,6 +31,7 @@ interface Lesson {
   level: string;
   video_url: string;
   video_type: VideoType;
+  exam_term: string;
   order_num: number;
   created_at: string;
   is_locked?: boolean;
@@ -152,9 +153,10 @@ export default function LessonVideoPage({ params }: LessonVideoPageProps) {
         is_admin: Boolean(data.user.is_admin),
       });
 
-      setLessons(list);
-
       const target = list.find(l => l.id === lessonId);
+      // Bài trước/tiếp chỉ đi trong cùng kì thi
+      setLessons(list.filter(l => l.exam_term === target?.exam_term));
+
       if (target && target.is_locked) {
         setAuthError('forbidden_level');
         setRequiredLevel(target.level.toUpperCase());

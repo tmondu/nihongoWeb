@@ -26,6 +26,14 @@ export function getDbPool(): mysql.Pool {
 
   if (!initialized) {
     initialized = true;
+    // Chạy riêng để không phải chờ chuỗi khởi tạo bảng bên dưới
+    pool
+      .execute(
+        "ALTER TABLE `lessons` ADD COLUMN `exam_term` VARCHAR(7) NOT NULL DEFAULT '2026-12'",
+      )
+      .catch(() => {
+        // Ignore if column already exists
+      });
     (async () => {
       await pool.execute(`
         CREATE TABLE IF NOT EXISTS \`users\` (

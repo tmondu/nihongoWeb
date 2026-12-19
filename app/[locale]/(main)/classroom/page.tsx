@@ -24,6 +24,7 @@ interface Lesson {
   level: string;
   video_url: string;
   video_type: VideoType;
+  exam_term: string;
   order_num: number;
   created_at: string;
   is_locked?: boolean;
@@ -46,6 +47,11 @@ const LEVELS = [
   { id: 'n3', label: 'N3' },
   { id: 'n2', label: 'N2' },
   { id: 'n1', label: 'N1' },
+];
+
+const EXAM_TERMS = [
+  { id: '2026-12', label: '12/2026' },
+  { id: '2026-07', label: '07/2026' },
 ];
 
 const VIDEO_TABS: {
@@ -111,6 +117,7 @@ export default function ClassroomPage() {
   const [lessons, setLessons] = useState<Lesson[]>([]);
   const [userInfo, setUserInfo] = useState<UserInfo | null>(null);
   const [activeTab, setActiveTab] = useState<VideoType>('grammar');
+  const [examTerm, setExamTerm] = useState(EXAM_TERMS[0].id);
   const [selectedLevel, setSelectedLevel] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
@@ -154,9 +161,14 @@ export default function ClassroomPage() {
     };
   }, []);
 
+  const termLessons = useMemo(
+    () => lessons.filter(l => l.exam_term === examTerm),
+    [lessons, examTerm],
+  );
+
   // Filter lessons by active tab (video_type), level & search
   const filteredLessons = useMemo(() => {
-    const list = lessons.filter(l => {
+    const list = termLessons.filter(l => {
       const matchType = l.video_type === activeTab;
       const matchLevel =
         selectedLevel === 'all' ||
@@ -186,14 +198,15 @@ export default function ClassroomPage() {
       if (orderA !== orderB) return orderA - orderB;
       return a.id - b.id;
     });
-  }, [lessons, activeTab, selectedLevel, searchQuery]);
+  }, [termLessons, activeTab, selectedLevel, searchQuery]);
 
   const tabCounts: Record<VideoType, number> = useMemo(
     () => ({
-      grammar: lessons.filter(l => l.video_type === 'grammar').length,
-      exam_review: lessons.filter(l => l.video_type === 'exam_review').length,
+      grammar: termLessons.filter(l => l.video_type === 'grammar').length,
+      exam_review: termLessons.filter(l => l.video_type === 'exam_review')
+        .length,
     }),
-    [lessons],
+    [termLessons],
   );
 
   const activeTabInfo = VIDEO_TABS.find(t => t.id === activeTab)!;
@@ -207,7 +220,7 @@ export default function ClassroomPage() {
             Lớp học
           </p>
           <h1 className='mt-2 text-3xl font-bold tracking-tight text-[var(--foreground-color)] md:text-4xl'>
-            Kho bài giảng &amp; video record
+            Kho bài giảng record
           </h1>
           <p className='mt-2 max-w-[56ch] text-sm leading-relaxed text-[var(--secondary-color)]'>
             Xem lại video các buổi học, hỗ trợ trực tiếp của Mondu.
@@ -230,6 +243,36 @@ export default function ClassroomPage() {
 
       {/* Điều khiển: loại video, cấp độ, tìm kiếm */}
       <section className='mt-8 flex flex-col gap-4'>
+        <div
+          role='group'
+          aria-label='Kì thi'
+          className={cn('inline-flex w-fit gap-1 rounded-2xl p-1.5', SURFACE)}
+        >
+          {EXAM_TERMS.map(term => {
+            const isActive = examTerm === term.id;
+            return (
+              <button
+                key={term.id}
+                aria-pressed={isActive}
+                onClick={() => {
+                  setExamTerm(term.id);
+                  setSelectedLevel('all');
+                  setSearchQuery('');
+                }}
+                className={cn(
+                  'flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-200 active:scale-[0.98]',
+                  isActive
+                    ? 'bg-[var(--main-color)] text-[var(--background-color)]'
+                    : 'text-[var(--secondary-color)] hover:bg-[var(--border-color)]/60 hover:text-[var(--foreground-color)]',
+                )}
+              >
+                <Calendar className='size-4' strokeWidth={1.75} />
+                Kì thi {term.label}
+              </button>
+            );
+          })}
+        </div>
+
         <div
           role='tablist'
           aria-label='Loại video'

@@ -144,6 +144,14 @@ export function getDbPool(): Pool {
       });
 
     pool
+      .execute(
+        "ALTER TABLE `lessons` ADD COLUMN `exam_term` VARCHAR(7) NOT NULL DEFAULT '2026-12'",
+      )
+      .catch(() => {
+        // ignore if column already exists
+      });
+
+    pool
       .execute('ALTER TABLE `kanjis` ADD COLUMN `examples` JSON DEFAULT NULL')
       .catch(() => {
         // ignore if column already exists
