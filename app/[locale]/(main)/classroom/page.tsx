@@ -9,9 +9,8 @@ import {
   ArrowUpRight,
   Lock,
   CheckCircle2,
-  GraduationCap,
-  FileText,
 } from 'lucide-react';
+import { MotionConfig, motion } from 'framer-motion';
 import { Link } from '@/core/i18n/routing';
 import { cn } from '@/shared/utils/utils';
 
@@ -41,36 +40,30 @@ interface UserInfo {
 }
 
 const LEVELS = [
-  { id: 'all', label: 'Tất cả' },
-  { id: 'n5', label: 'N5' },
-  { id: 'n4', label: 'N4' },
-  { id: 'n3', label: 'N3' },
-  { id: 'n2', label: 'N2' },
-  { id: 'n1', label: 'N1' },
+  { id: 'all', label: 'Tất cả', tone: 'bg-[#fffdf7]' },
+  { id: 'n5', label: 'JLPT N5', tone: 'bg-[#2fb7ad]' },
+  { id: 'n4', label: 'JLPT N4', tone: 'bg-[#ffc93c]' },
+  { id: 'n3', label: 'JLPT N3', tone: 'bg-[#ff7a6b]' },
+  { id: 'n2', label: 'JLPT N2', tone: 'bg-[#6db7f2]' },
+  { id: 'n1', label: 'JLPT N1', tone: 'bg-[#b6dc5a]' },
 ];
 
 const EXAM_TERMS = [
   { id: '2026-12', label: '12/2026' },
-  { id: '2026-07', label: '07/2026' },
+  { id: '2027-07', label: '07/2027' },
 ];
 
 const VIDEO_TABS: {
   id: VideoType;
   label: string;
-  icon: React.ReactNode;
-  desc: string;
 }[] = [
   {
     id: 'grammar',
     label: 'Ngữ pháp',
-    icon: <GraduationCap className='size-4' strokeWidth={1.75} />,
-    desc: 'Video các buổi học ngữ pháp trực tiếp',
   },
   {
     id: 'exam_review',
     label: 'Chữa đề',
-    icon: <FileText className='size-4' strokeWidth={1.75} />,
-    desc: 'Video chữa đề thi, luyện tập thực chiến',
   },
 ];
 
@@ -90,6 +83,17 @@ const LEVEL_TONE: Record<string, string> = {
 };
 const toneOf = (level?: string) =>
   LEVEL_TONE[level?.toLowerCase() ?? ''] ?? 'bg-[#ff9ec7]';
+
+// Nền của nút đang chọn: cùng layoutId nên framer trượt nó sang nút mới
+function SlidingPill({ id }: { id: string }) {
+  return (
+    <motion.span
+      layoutId={id}
+      className='absolute inset-0 rounded-xl border-2 border-[#16353a] bg-[#ff9ec7] shadow-[-2px_2px_0_0_#16353a]'
+      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+    />
+  );
+}
 
 function LessonSkeleton() {
   return (
@@ -209,30 +213,30 @@ export default function ClassroomPage() {
     [termLessons],
   );
 
-  const activeTabInfo = VIDEO_TABS.find(t => t.id === activeTab)!;
-
   return (
     <div className='font-vietnamese mx-auto min-h-[100dvh] w-full max-w-6xl px-4 py-8 md:px-8 md:py-12'>
       {/* Header: lệch trái, chữ tiêu đề không quá to */}
-      <header className='grid grid-cols-1 items-end gap-6 md:grid-cols-[1fr_auto]'>
-        <div>
-          <p className='text-xs font-medium tracking-wide text-[var(--secondary-color)] uppercase'>
-            Lớp học
-          </p>
+      <header className='grid grid-cols-[1fr_auto] items-center gap-x-3 md:items-end md:gap-x-6'>
+        <p className='col-start-1 row-start-1 text-xs font-medium tracking-wide text-[var(--secondary-color)] uppercase md:self-end'>
+          Lớp học
+        </p>
+        <div className='col-span-2 row-start-2 md:col-span-1'>
           <h1 className='mt-2 text-3xl font-bold tracking-tight text-[var(--foreground-color)] md:text-4xl'>
             Kho bài giảng record
           </h1>
-          <p className='mt-2 max-w-[56ch] text-sm leading-relaxed text-[var(--secondary-color)]'>
-            Xem lại video các buổi học, hỗ trợ trực tiếp của Mondu.
-          </p>
         </div>
 
         {userInfo && (
-          <div className={cn('rounded-2xl px-5 py-3', SURFACE)}>
-            <p className='text-[11px] font-medium tracking-wide text-[var(--secondary-color)] uppercase'>
+          <div
+            className={cn(
+              'col-start-2 row-start-1 rounded-xl px-3 py-1.5 md:row-span-2 md:rounded-2xl md:px-5 md:py-3',
+              SURFACE,
+            )}
+          >
+            <p className='sr-only text-[11px] font-medium tracking-wide text-[var(--secondary-color)] uppercase md:not-sr-only'>
               Cấp độ tài khoản
             </p>
-            <p className='mt-0.5 font-mono text-sm font-bold text-[var(--main-color)] uppercase'>
+            <p className='font-mono text-xs font-bold text-[var(--main-color)] uppercase md:mt-0.5 md:text-sm'>
               {userInfo.is_admin
                 ? 'Admin · mọi cấp độ'
                 : `Khóa ${userInfo.level || 'N5'}`}
@@ -242,107 +246,104 @@ export default function ClassroomPage() {
       </header>
 
       {/* Điều khiển: loại video, cấp độ, tìm kiếm */}
-      <section className='mt-8 flex flex-col gap-4'>
-        <div
-          role='group'
-          aria-label='Kì thi'
-          className={cn('inline-flex w-fit gap-1 rounded-2xl p-1.5', SURFACE)}
-        >
-          {EXAM_TERMS.map(term => {
-            const isActive = examTerm === term.id;
-            return (
-              <button
-                key={term.id}
-                aria-pressed={isActive}
-                onClick={() => {
-                  setExamTerm(term.id);
-                  setSelectedLevel('all');
-                  setSearchQuery('');
-                }}
-                className={cn(
-                  'flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-200 active:scale-[0.98]',
-                  isActive
-                    ? 'bg-[var(--main-color)] text-[var(--background-color)]'
-                    : 'text-[var(--secondary-color)] hover:bg-[var(--border-color)]/60 hover:text-[var(--foreground-color)]',
-                )}
-              >
-                <Calendar className='size-4' strokeWidth={1.75} />
-                Kì thi {term.label}
-              </button>
-            );
-          })}
-        </div>
+      <section className='mt-4 flex flex-col gap-2.5 md:mt-8 md:gap-4'>
+        <MotionConfig reducedMotion='user'>
+          <div
+            role='group'
+            aria-label='Kì thi'
+            className={cn('inline-flex w-fit gap-1 rounded-2xl p-1.5', SURFACE)}
+          >
+            {EXAM_TERMS.map(term => {
+              const isActive = examTerm === term.id;
+              return (
+                <button
+                  key={term.id}
+                  type='button'
+                  aria-pressed={isActive}
+                  onClick={() => {
+                    setExamTerm(term.id);
+                    setSelectedLevel('all');
+                    setSearchQuery('');
+                  }}
+                  className={cn(
+                    'relative rounded-xl px-5 py-2 font-mono text-base font-extrabold transition-colors duration-200',
+                    isActive
+                      ? 'text-[#16353a]'
+                      : 'text-[var(--secondary-color)] hover:bg-[var(--border-color)]/60 hover:text-[var(--foreground-color)]',
+                  )}
+                >
+                  {isActive && <SlidingPill id='exam-term-pill' />}
+                  <span className='relative'>{term.label}</span>
+                </button>
+              );
+            })}
+          </div>
 
-        <div
-          role='tablist'
-          aria-label='Loại video'
-          className={cn('inline-flex w-fit gap-1 rounded-2xl p-1.5', SURFACE)}
-        >
-          {VIDEO_TABS.map(tab => {
-            const isActive = activeTab === tab.id;
-            const count = tabCounts[tab.id];
-            return (
-              <button
-                key={tab.id}
-                role='tab'
-                aria-selected={isActive}
-                onClick={() => {
-                  setActiveTab(tab.id);
-                  setSelectedLevel('all');
-                  setSearchQuery('');
-                }}
-                className={cn(
-                  'flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-all duration-200 active:scale-[0.98]',
-                  isActive
-                    ? 'bg-[var(--main-color)] text-[var(--background-color)]'
-                    : 'text-[var(--secondary-color)] hover:bg-[var(--border-color)]/60 hover:text-[var(--foreground-color)]',
-                )}
-              >
-                {tab.icon}
-                <span>{tab.label}</span>
-                {!loading && count > 0 && (
-                  <span
-                    className={cn(
-                      'rounded-md px-1.5 py-0.5 font-mono text-[11px] font-semibold',
-                      isActive
-                        ? 'bg-[var(--background-color)]/20'
-                        : 'bg-[var(--border-color)]',
-                    )}
-                  >
-                    {count}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
-
-        <p className='text-xs text-[var(--secondary-color)]'>
-          {activeTabInfo.desc}
-          {activeTab === 'exam_review' && userInfo && (
-            <span className='ml-1.5 font-semibold text-[var(--main-color)]'>
-              · Miễn phí
-            </span>
-          )}
-        </p>
+          <div
+            role='tablist'
+            aria-label='Loại video'
+            className={cn('inline-flex w-fit gap-1 rounded-2xl p-1.5', SURFACE)}
+          >
+            {VIDEO_TABS.map(tab => {
+              const isActive = activeTab === tab.id;
+              const count = tabCounts[tab.id];
+              return (
+                <button
+                  key={tab.id}
+                  role='tab'
+                  aria-selected={isActive}
+                  onClick={() => {
+                    setActiveTab(tab.id);
+                    setSelectedLevel('all');
+                    setSearchQuery('');
+                  }}
+                  className={cn(
+                    'relative flex items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors duration-200',
+                    isActive
+                      ? 'text-[#16353a]'
+                      : 'text-[var(--secondary-color)] hover:bg-[var(--border-color)]/60 hover:text-[var(--foreground-color)]',
+                  )}
+                >
+                  {isActive && <SlidingPill id='video-tab-pill' />}
+                  <span className='relative'>{tab.label}</span>
+                  {!loading && count > 0 && (
+                    <span
+                      className={cn(
+                        'relative rounded-md px-1.5 py-0.5 font-mono text-[11px] font-semibold',
+                        isActive
+                          ? 'bg-[#16353a]/15'
+                          : 'bg-[var(--border-color)]',
+                      )}
+                    >
+                      {count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </MotionConfig>
 
         <div className='grid grid-cols-1 gap-3 md:grid-cols-[1fr_20rem] md:items-center'>
           <div
             role='group'
             aria-label='Lọc theo cấp độ'
-            className='flex items-center gap-2 overflow-x-auto pb-1'
+            className='flex flex-wrap items-center gap-x-2.5 gap-y-2 py-0.5 pl-1'
           >
             {LEVELS.map(lvl => {
               const active = selectedLevel === lvl.id;
               return (
                 <button
                   key={lvl.id}
+                  type='button'
+                  aria-pressed={active}
                   onClick={() => setSelectedLevel(lvl.id)}
                   className={cn(
-                    'rounded-full border px-4 py-1.5 text-xs font-semibold whitespace-nowrap transition-all duration-200 active:scale-[0.97]',
+                    'rounded-xl border-2 border-[#16353a] px-4 py-1.5 text-sm font-extrabold whitespace-nowrap text-[#16353a] transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#16353a]',
+                    lvl.tone,
                     active
-                      ? 'border-[var(--main-color)] bg-[var(--main-color)] text-[var(--background-color)]'
-                      : 'border-[var(--border-color)] bg-[var(--card-color)] text-[var(--secondary-color)] hover:border-[var(--main-color)] hover:text-[var(--foreground-color)]',
+                      ? 'translate-x-[-3px] translate-y-[3px] shadow-none'
+                      : 'shadow-[-3px_3px_0_0_#16353a] hover:translate-x-[-1px] hover:translate-y-[1px] hover:shadow-[-2px_2px_0_0_#16353a] active:translate-x-[-3px] active:translate-y-[3px] active:shadow-none',
                   )}
                 >
                   {lvl.label}
@@ -369,7 +370,7 @@ export default function ClassroomPage() {
       </section>
 
       {/* Danh sách bài giảng */}
-      <section className='mt-8'>
+      <section className='mt-5 md:mt-8'>
         {loading ? (
           <LessonSkeleton />
         ) : filteredLessons.length === 0 ? (

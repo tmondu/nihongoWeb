@@ -499,7 +499,7 @@ export default function AdminLessonsPage() {
                   className='w-full rounded-xl border border-[#26262e] bg-[#18181c] px-3 py-2 text-sm text-white focus:border-blue-500 focus:outline-none'
                 >
                   <option value='2026-12'>Kì thi 12/2026</option>
-                  <option value='2026-07'>Kì thi 07/2026</option>
+                  <option value='2027-07'>Kì thi 07/2027</option>
                 </select>
               </div>
 

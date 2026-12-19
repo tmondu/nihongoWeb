@@ -19,7 +19,7 @@ interface LessonRow extends RowDataPacket {
 }
 
 const VALID_VIDEO_TYPES: VideoType[] = ['grammar', 'exam_review'];
-const VALID_EXAM_TERMS = ['2026-12', '2026-07'];
+const VALID_EXAM_TERMS = ['2026-12', '2027-07'];
 const toExamTerm = (term?: string) =>
   term && VALID_EXAM_TERMS.includes(term) ? term : VALID_EXAM_TERMS[0];
 
