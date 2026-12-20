@@ -14,6 +14,8 @@ import {
   Play,
   CheckCircle,
   Users,
+  Eye,
+  EyeOff,
 } from 'lucide-react';
 import LessonProgressModal from '@/components/LessonProgressModal';
 
@@ -27,15 +29,22 @@ interface LessonRecord {
   video_url: string;
   video_type: VideoType;
   exam_term: string;
+  is_hidden: number;
   order_num: number;
   created_at: string;
 }
+
+const EXAM_TERMS = [
+  { id: '2026-12', label: '12/2026' },
+  { id: '2027-07', label: '07/2027' },
+];
 
 export default function AdminLessonsPage() {
   const [lessons, setLessons] = useState<LessonRecord[]>([]);
   const [total, setTotal] = useState(0);
   const [level, setLevel] = useState('');
   const [videoTypeFilter, setVideoTypeFilter] = useState<VideoType | ''>('');
+  const [examTermFilter, setExamTermFilter] = useState('');
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState<number | string | null>(
@@ -66,6 +75,7 @@ export default function AdminLessonsPage() {
       const queryParams = new URLSearchParams();
       if (level) queryParams.set('level', level);
       if (videoTypeFilter) queryParams.set('video_type', videoTypeFilter);
+      if (examTermFilter) queryParams.set('exam_term', examTermFilter);
       if (search) queryParams.set('query', search);
 
       const res = await fetch(`/api/lessons?${queryParams.toString()}`);
@@ -83,7 +93,7 @@ export default function AdminLessonsPage() {
   useEffect(() => {
     fetchLessons();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [level, videoTypeFilter]);
+  }, [level, videoTypeFilter, examTermFilter]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -96,7 +106,7 @@ export default function AdminLessonsPage() {
     setFormTitle('');
     setFormLevel(level || 'n5');
     setFormVideoType(videoTypeFilter || 'grammar');
-    setFormExamTerm('2026-12');
+    setFormExamTerm(examTermFilter || '2026-12');
     setFormVideoUrl('');
     setFormOrderNum((lessons.length + 1).toString());
     setFormDescription('');
@@ -183,6 +193,55 @@ export default function AdminLessonsPage() {
     }
   };
 
+  const setHidden = async (
+    ids: number[],
+    isHidden: boolean,
+    loadingKey: number | 'bulk',
+  ) => {
+    try {
+      setActionLoading(loadingKey);
+      const res = await fetch('/api/lessons', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ids, is_hidden: isHidden }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'Lỗi khi ẩn/hiện video');
+
+      await fetchLessons(true);
+    } catch (err: any) {
+      alert(err.message || 'Lỗi khi ẩn/hiện video');
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const termLabel = EXAM_TERMS.find(t => t.id === examTermFilter)?.label;
+
+  // Nút Ẩn chỉ tính bài đang hiện, nút Hiện chỉ tính bài đang ẩn
+  const idsToToggle = (isHidden: boolean) =>
+    lessons.filter(l => Boolean(l.is_hidden) !== isHidden).map(l => l.id);
+  const hideCount = idsToToggle(true).length;
+  const showCount = idsToToggle(false).length;
+
+  const handleBulkHidden = (isHidden: boolean) => {
+    const ids = idsToToggle(isHidden);
+    const action = isHidden ? 'Ẩn' : 'Hiện lại';
+    const filters = [
+      `kì ${termLabel}`,
+      level ? level.toUpperCase() : 'mọi cấp độ',
+      videoTypeFilter === 'grammar'
+        ? 'Ngữ pháp'
+        : videoTypeFilter === 'exam_review'
+          ? 'Chữa đề'
+          : 'mọi loại',
+    ].join(', ');
+    if (!confirm(`${action} ${ids.length} video (${filters})?`)) return;
+    setHidden(ids, isHidden, 'bulk');
+  };
+
+  const bulkDisabled = loading || actionLoading === 'bulk';
+
   return (
     <div className='space-y-6'>
       {/* Header */}
@@ -198,13 +257,34 @@ export default function AdminLessonsPage() {
           </p>
         </div>
 
-        <button
-          onClick={openAddDialog}
-          className='inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition-all hover:bg-blue-500'
-        >
-          <Plus className='h-4 w-4' />
-          Thêm Bài Giảng Mới
-        </button>
+        <div className='flex flex-wrap items-center gap-2'>
+          <button
+            onClick={() => handleBulkHidden(true)}
+            disabled={!examTermFilter || bulkDisabled || hideCount === 0}
+            title={examTermFilter ? undefined : 'Lọc theo kì thi trước khi ẩn'}
+            className='inline-flex items-center justify-center gap-2 rounded-xl border border-[#26262e] px-4 py-2.5 text-sm font-semibold text-slate-200 transition-all hover:bg-[#1e1e24] disabled:cursor-not-allowed disabled:opacity-40'
+          >
+            <EyeOff className='h-4 w-4' />
+            Ẩn video{examTermFilter && ` (${hideCount})`}
+          </button>
+          {examTermFilter && (
+            <button
+              onClick={() => handleBulkHidden(false)}
+              disabled={bulkDisabled || showCount === 0}
+              className='inline-flex items-center justify-center gap-2 rounded-xl border border-emerald-500/30 px-4 py-2.5 text-sm font-semibold text-emerald-400 transition-all hover:bg-emerald-500/10 disabled:opacity-40'
+            >
+              <Eye className='h-4 w-4' />
+              Hiện video ({showCount})
+            </button>
+          )}
+          <button
+            onClick={openAddDialog}
+            className='inline-flex items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-blue-600/20 transition-all hover:bg-blue-500'
+          >
+            <Plus className='h-4 w-4' />
+            Thêm Bài Giảng Mới
+          </button>
+        </div>
       </div>
 
       {/* Filter and Search Bar */}
@@ -230,6 +310,24 @@ export default function AdminLessonsPage() {
                 }`}
               >
                 {lvl.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Exam Term Filter */}
+          <div className='ml-2 flex items-center gap-1 border-l border-[#26262e] pl-2'>
+            {[{ id: '', label: 'Tất cả kì' }, ...EXAM_TERMS].map(term => (
+              <button
+                key={term.id}
+                onClick={() => setExamTermFilter(term.id)}
+                aria-pressed={examTermFilter === term.id}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all ${
+                  examTermFilter === term.id
+                    ? 'bg-amber-600 text-white'
+                    : 'text-slate-400 hover:bg-[#1e1e24] hover:text-white'
+                }`}
+              >
+                {term.label}
               </button>
             ))}
           </div>
@@ -321,7 +419,7 @@ export default function AdminLessonsPage() {
                   return (
                     <tr
                       key={item.id}
-                      className='transition-colors hover:bg-[#18181c]/40'
+                      className={`transition-colors hover:bg-[#18181c]/40 ${item.is_hidden ? 'opacity-50' : ''}`}
                     >
                       <td className='px-4 py-3 text-center font-bold text-slate-400'>
                         #{item.order_num}
@@ -332,7 +430,14 @@ export default function AdminLessonsPage() {
                         </span>
                       </td>
                       <td className='max-w-md px-4 py-3 font-medium text-white'>
-                        <div>{item.title}</div>
+                        <div>
+                          {item.title}
+                          {Boolean(item.is_hidden) && (
+                            <span className='ml-2 rounded border border-slate-500/30 px-1.5 py-0.5 text-[10px] font-bold text-slate-400'>
+                              Đã ẩn
+                            </span>
+                          )}
+                        </div>
                         {item.description && (
                           <div className='mt-0.5 line-clamp-1 text-xs text-slate-400'>
                             {item.description}
@@ -391,6 +496,23 @@ export default function AdminLessonsPage() {
                             title='Xem tiến độ học viên'
                           >
                             <Users className='h-4 w-4' />
+                          </button>
+                          <button
+                            onClick={() =>
+                              setHidden([item.id], !item.is_hidden, item.id)
+                            }
+                            disabled={actionLoading === item.id}
+                            className='rounded-lg p-1.5 text-slate-400 transition-colors hover:bg-amber-500/10 hover:text-amber-400 disabled:opacity-50'
+                            title={item.is_hidden ? 'Hiện video' : 'Ẩn video'}
+                            aria-label={
+                              item.is_hidden ? 'Hiện video' : 'Ẩn video'
+                            }
+                          >
+                            {item.is_hidden ? (
+                              <Eye className='h-4 w-4' />
+                            ) : (
+                              <EyeOff className='h-4 w-4' />
+                            )}
                           </button>
                           <button
                             onClick={() => openEditDialog(item)}

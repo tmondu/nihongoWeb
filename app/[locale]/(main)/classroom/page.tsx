@@ -3,7 +3,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
   PlayCircle,
-  BookOpen,
   Calendar,
   Search,
   ArrowUpRight,
@@ -124,6 +123,7 @@ export default function ClassroomPage() {
   const [examTerm, setExamTerm] = useState(EXAM_TERMS[0].id);
   const [selectedLevel, setSelectedLevel] = useState('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [endedTerms, setEndedTerms] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
 
   const fetchLessons = async () => {
@@ -137,6 +137,7 @@ export default function ClassroomPage() {
       const data = await res.json();
       const list: Lesson[] = data.lessons || [];
       setLessons(list);
+      setEndedTerms(data.endedTerms || []);
       setUserInfo(data.user || null);
 
       if (
@@ -169,6 +170,8 @@ export default function ClassroomPage() {
     () => lessons.filter(l => l.exam_term === examTerm),
     [lessons, examTerm],
   );
+
+  const isTermEnded = endedTerms.includes(examTerm);
 
   // Filter lessons by active tab (video_type), level & search
   const filteredLessons = useMemo(() => {
@@ -380,20 +383,19 @@ export default function ClassroomPage() {
               SURFACE,
             )}
           >
-            <span className='flex size-12 items-center justify-center rounded-2xl bg-[var(--main-color)]/10 text-[var(--main-color)]'>
-              <BookOpen className='size-6' strokeWidth={1.75} />
-            </span>
             <div>
               <h3 className='text-lg font-bold text-[var(--foreground-color)]'>
-                Chưa có bài giảng nào
+                {isTermEnded ? 'Kì thi đã kết thúc' : 'Chưa có bài giảng nào'}
               </h3>
               <p className='mt-1 max-w-[52ch] text-sm leading-relaxed text-[var(--secondary-color)]'>
-                {searchQuery
-                  ? 'Không tìm thấy bài giảng nào phù hợp với từ khóa. Thử từ khóa ngắn hơn hoặc xóa bộ lọc.'
-                  : `Hiện tại chưa có video ${activeTab === 'grammar' ? 'ngữ pháp' : 'chữa đề'} nào cho cấp độ này.`}
+                {isTermEnded
+                  ? 'Video của kì thi này hiện không còn được phát.'
+                  : searchQuery
+                    ? 'Không tìm thấy bài giảng nào phù hợp với từ khóa. Thử từ khóa ngắn hơn hoặc xóa bộ lọc.'
+                    : `Hiện tại chưa có video ${activeTab === 'grammar' ? 'ngữ pháp' : 'chữa đề'} nào cho cấp độ này.`}
               </p>
             </div>
-            {(searchQuery || selectedLevel !== 'all') && (
+            {!isTermEnded && (searchQuery || selectedLevel !== 'all') && (
               <button
                 onClick={() => {
                   setSearchQuery('');
@@ -490,7 +492,7 @@ export default function ClassroomPage() {
                         )}
                         {isLocked && (
                           <span className='font-semibold text-amber-500'>
-                            Cần cấp độ cao hơn
+                            {userInfo ? 'Cần cấp độ cao hơn' : 'Cần đăng nhập'}
                           </span>
                         )}
                       </div>

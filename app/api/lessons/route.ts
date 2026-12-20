@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getDbPool } from '@/shared/infra/server/db';
 import { verifyJwt } from '@/shared/utils/auth';
 import { canAccessLessonByType } from '@/features/Classroom/lib/permissions';
+import { splitHiddenLessons } from '@/features/Classroom/lib/visibility';
 import { RowDataPacket } from 'mysql2';
 
 export const dynamic = 'force-dynamic';
@@ -14,6 +15,7 @@ interface LessonRow extends RowDataPacket {
   video_url: string;
   video_type: 'grammar' | 'exam_review';
   exam_term: string;
+  is_hidden: number;
   order_num: number;
   created_at: string;
 }
@@ -61,7 +63,7 @@ export async function GET(request: NextRequest) {
     const params: (string | number)[] = [];
 
     if (id) {
-      conditions.push('id = ?');
+      conditions.push('id = ?', 'is_hidden = 0');
       params.push(Number(id));
     } else {
       if (level && ['n5', 'n4', 'n3', 'n2', 'n1'].includes(level)) {
@@ -78,7 +80,7 @@ export async function GET(request: NextRequest) {
       conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
     const query = `
-      SELECT id, title, description, level, video_url, video_type, exam_term, order_num, created_at
+      SELECT id, title, description, level, video_url, video_type, exam_term, is_hidden, order_num, created_at
       FROM lessons
       ${whereClause}
       ORDER BY 
@@ -219,16 +221,21 @@ export async function GET(request: NextRequest) {
       }
     }
 
+    const { visible, endedTerms } = splitHiddenLessons(lessons);
+
     // Sanitize lessons: apply per-type permission rules
-    const sanitizedLessons = lessons.map(l => {
+    const sanitizedLessons = visible.map(l => {
       const lVideoType = l.video_type || 'grammar';
-      const isAllowed = canAccessLessonByType({
-        userLevel: currentUser?.level,
-        lessonLevel: l.level,
-        isAdmin: currentUser?.is_admin,
-        canWatchVideo: currentUser?.can_watch_video,
-        videoType: lVideoType,
-      });
+      // Khách chưa đăng nhập không nhận link video nào, kể cả chữa đề
+      const isAllowed =
+        currentUser !== null &&
+        canAccessLessonByType({
+          userLevel: currentUser?.level,
+          lessonLevel: l.level,
+          isAdmin: currentUser?.is_admin,
+          canWatchVideo: currentUser?.can_watch_video,
+          videoType: lVideoType,
+        });
 
       const prog = progressMap.get(l.id);
 
@@ -245,6 +252,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       success: true,
       lessons: sanitizedLessons,
+      endedTerms,
       total: sanitizedLessons.length,
       user: currentUser
         ? {

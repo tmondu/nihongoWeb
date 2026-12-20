@@ -14,6 +14,7 @@ interface LessonRow extends RowDataPacket {
   video_url: string;
   video_type: VideoType;
   exam_term: string;
+  is_hidden: number;
   order_num: number;
   created_at: string;
 }
@@ -28,6 +29,7 @@ export async function GET(request: NextRequest) {
   const level = searchParams.get('level')?.toLowerCase();
   const query = searchParams.get('query')?.trim();
   const videoType = searchParams.get('video_type');
+  const examTerm = searchParams.get('exam_term');
 
   try {
     const pool = getDbPool();
@@ -44,6 +46,11 @@ export async function GET(request: NextRequest) {
       params.push(videoType);
     }
 
+    if (examTerm && VALID_EXAM_TERMS.includes(examTerm)) {
+      conditions.push('exam_term = ?');
+      params.push(examTerm);
+    }
+
     if (query) {
       conditions.push('(title LIKE ? OR description LIKE ?)');
       const searchPattern = `%${query}%`;
@@ -54,7 +61,7 @@ export async function GET(request: NextRequest) {
       conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
     const [rows] = await pool.execute<LessonRow[]>(
-      `SELECT id, title, description, level, video_url, video_type, exam_term, order_num, created_at 
+      `SELECT id, title, description, level, video_url, video_type, exam_term, is_hidden, order_num, created_at 
        FROM lessons ${whereClause}        ORDER BY 
           CASE LOWER(level)
             WHEN 'n5' THEN 1
@@ -197,6 +204,41 @@ export async function PUT(request: NextRequest) {
     const message =
       error instanceof Error ? error.message : 'Lỗi khi cập nhật bài giảng';
     console.error('Error updating lesson:', error);
+    return NextResponse.json({ error: message }, { status: 500 });
+  }
+}
+
+// Ẩn/hiện các bài theo danh sách id (một bài hoặc cả danh sách đang lọc)
+export async function PATCH(request: NextRequest) {
+  try {
+    const { ids, is_hidden } = (await request.json()) as {
+      ids?: unknown;
+      is_hidden?: unknown;
+    };
+
+    if (
+      typeof is_hidden !== 'boolean' ||
+      !Array.isArray(ids) ||
+      ids.length === 0 ||
+      !ids.every(id => Number.isInteger(id))
+    ) {
+      return NextResponse.json(
+        { error: 'Yêu cầu ẩn/hiện video không hợp lệ' },
+        { status: 400 },
+      );
+    }
+
+    const pool = getDbPool();
+    const [result] = await pool.execute<ResultSetHeader>(
+      `UPDATE lessons SET is_hidden = ? WHERE id IN (${ids.map(() => '?').join(',')})`,
+      [is_hidden ? 1 : 0, ...(ids as number[])],
+    );
+
+    return NextResponse.json({ success: true, updated: result.affectedRows });
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error ? error.message : 'Lỗi khi ẩn/hiện video';
+    console.error('Error toggling lesson visibility:', error);
     return NextResponse.json({ error: message }, { status: 500 });
   }
 }
