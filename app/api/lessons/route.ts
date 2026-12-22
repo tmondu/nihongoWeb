@@ -3,9 +3,13 @@ import { getDbPool } from '@/shared/infra/server/db';
 import { verifyJwt } from '@/shared/utils/auth';
 import { canAccessLessonByType } from '@/features/Classroom/lib/permissions';
 import { splitHiddenLessons } from '@/features/Classroom/lib/visibility';
+import { createLinkQuota } from '@/features/Classroom/lib/linkQuota';
 import { RowDataPacket } from 'mysql2';
 
 export const dynamic = 'force-dynamic';
+
+// Mỗi học viên chỉ lấy link của tối đa 40 bài khác nhau mỗi ngày
+const allowLessonLink = createLinkQuota(40);
 
 interface LessonRow extends RowDataPacket {
   id: number;
@@ -171,6 +175,23 @@ export async function GET(request: NextRequest) {
         );
       }
 
+      if (
+        !currentUser.is_admin &&
+        !allowLessonLink(currentUser.id, targetLesson.id)
+      ) {
+        console.warn(
+          `Lesson link quota exceeded: user ${currentUser.id} lesson ${targetLesson.id}`,
+        );
+        return NextResponse.json(
+          {
+            error: 'rate_limited',
+            message:
+              'Hôm nay bạn đã mở quá nhiều bài giảng. Vui lòng thử lại vào ngày mai.',
+          },
+          { status: 429 },
+        );
+      }
+
       return NextResponse.json({
         success: true,
         lessons: [targetLesson],
@@ -241,7 +262,8 @@ export async function GET(request: NextRequest) {
 
       return {
         ...l,
-        video_url: isAllowed ? l.video_url : '',
+        // Link chỉ trả khi mở từng bài (?id=), danh sách không chứa link
+        video_url: '',
         is_locked: !isAllowed,
         progress_percent: prog?.progress_percent ?? 0,
         is_completed: Boolean(prog?.is_completed),

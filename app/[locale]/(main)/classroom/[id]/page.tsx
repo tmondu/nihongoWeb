@@ -61,6 +61,7 @@ export default function LessonVideoPage({ params }: LessonVideoPageProps) {
     is_admin?: boolean;
   } | null>(null);
   const [requiredLevel, setRequiredLevel] = useState('');
+  const [linkLimited, setLinkLimited] = useState(false);
   const [videoChecking, setVideoChecking] = useState(false);
   const [videoAvailable, setVideoAvailable] = useState<boolean | null>(null);
   const [videoErrorReason, setVideoErrorReason] = useState<string | null>(null);
@@ -155,7 +156,22 @@ export default function LessonVideoPage({ params }: LessonVideoPageProps) {
 
       const target = list.find(l => l.id === lessonId);
       // Bài trước/tiếp chỉ đi trong cùng kì thi
-      setLessons(list.filter(l => l.exam_term === target?.exam_term));
+      let siblings = list.filter(l => l.exam_term === target?.exam_term);
+
+      // Danh sách không chứa link video, lấy riêng link của bài đang mở
+      if (target && !target.is_locked) {
+        const detail = await fetch(`/api/lessons?id=${lessonId}`);
+        if (detail.status === 429) {
+          setLinkLimited(true);
+        } else if (detail.ok) {
+          const url: string =
+            (await detail.json()).lessons?.[0]?.video_url || '';
+          siblings = siblings.map(l =>
+            l.id === lessonId ? { ...l, video_url: url } : l,
+          );
+        }
+      }
+      setLessons(siblings);
 
       if (target && target.is_locked) {
         setAuthError('forbidden_level');
@@ -442,9 +458,11 @@ export default function LessonVideoPage({ params }: LessonVideoPageProps) {
                           Video bài giảng tạm thời không khả dụng
                         </h3>
                         <p className='mt-1.5 max-w-md text-xs leading-relaxed text-white/70 md:text-sm'>
-                          {videoErrorReason === 'private_or_not_shared'
-                            ? 'Tệp video Google Drive hiện chưa được cấp quyền xem công khai hoặc đã bị giới hạn truy cập.'
-                            : 'Không thể tải video từ liên kết được cung cấp (tệp có thể đã bị xóa hoặc liên kết không chính xác).'}
+                          {linkLimited
+                            ? 'Hôm nay bạn đã mở quá nhiều bài giảng. Vui lòng thử lại vào ngày mai.'
+                            : videoErrorReason === 'private_or_not_shared'
+                              ? 'Tệp video Google Drive hiện chưa được cấp quyền xem công khai hoặc đã bị giới hạn truy cập.'
+                              : 'Không thể tải video từ liên kết được cung cấp (tệp có thể đã bị xóa hoặc liên kết không chính xác).'}
                         </p>
                         <div className='mt-4 flex flex-wrap items-center justify-center gap-3'>
                           <button
