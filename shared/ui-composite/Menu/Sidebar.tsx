@@ -49,10 +49,21 @@ import {
   PopoverContent,
 } from '@/shared/ui/components/popover';
 
+// Ô menu (mobile + desktop) kiểu nút JLPT ở trang Lớp học: nền màu, viền mực, bóng lệch; mục đang chọn lún xuống
+const ROW_TONE = { big: 'bg-[#c9b8ff]', small: 'bg-[#ffd6a5]' };
+const inkRowClasses = (tone: keyof typeof ROW_TONE, active: boolean) =>
+  clsx(
+    'border-2 border-[#16353a] text-[#16353a] transition-all duration-150',
+    active
+      ? 'translate-x-[-3px] translate-y-[3px] bg-[#ff9ec7] shadow-none'
+      : [
+          ROW_TONE[tone],
+          'shadow-[-3px_3px_0_0_#16353a] hover:translate-x-[-1px] hover:translate-y-[1px] hover:shadow-[-2px_2px_0_0_#16353a] active:translate-x-[-3px] active:translate-y-[3px] active:shadow-none',
+        ],
+  );
+
 const SIDEBAR_SECTION_STORAGE_PREFIX = 'sidebar-collapsible-';
 const SIDEBAR_PREFERENCES_VISITED_STORAGE_KEY = 'sidebar-preferences-visited';
-const SIDEBAR_ACTIVE_FLOAT_CLASSES =
-  'motion-safe:animate-float [--float-distance:-3px]';
 
 // ============================================================================
 // Types
@@ -436,6 +447,7 @@ const NavLink = memo(
     const shouldUseDesktopExpandedBadges =
       USE_NEW_SIDEBAR_ICON_BADGES && !isDesktopCollapsed;
     const hasSubItems = Boolean(item.subItems && item.subItems.length > 0);
+    const tone = isMain && !item.isSubItem ? 'big' : 'small';
 
     const [isFlyoutOpen, setIsFlyoutOpen] = useState(false);
     const closeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -462,7 +474,7 @@ const NavLink = memo(
       };
     }, []);
 
-    const inactiveClasses = 'text-(--secondary-color) hover:bg-(--card-color)';
+    const inactiveClasses = inkRowClasses(tone, false);
 
     const renderIconGlyph = (className?: string): ReactNode => {
       if (item.charIcon) {
@@ -536,7 +548,7 @@ const NavLink = memo(
             onMouseLeave={handleMouseLeave}
             className='data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=right]:slide-in-from-left-2 z-50 w-52 rounded-2xl border border-(--border-color) bg-(--card-color)/95 p-2 text-(--foreground-color) shadow-2xl backdrop-blur-xl outline-none'
           >
-            <div className='flex flex-col gap-1'>
+            <div className='flex flex-col gap-2'>
               {/* Category Header */}
               <Link
                 href={item.href}
@@ -569,20 +581,11 @@ const NavLink = memo(
                       onClick();
                     }}
                     className={clsx(
-                      'group/sub flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold transition-all duration-200 sm:text-sm',
-                      isSubActive
-                        ? 'border-b-2 border-(--main-color-accent) bg-(--main-color) text-(--background-color) shadow-sm'
-                        : 'text-(--secondary-color) hover:bg-(--background-color) hover:text-(--main-color)',
+                      'group/sub flex items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-extrabold sm:text-sm',
+                      inkRowClasses('small', isSubActive),
                     )}
                   >
-                    <span
-                      className={clsx(
-                        'flex h-6 w-6 shrink-0 items-center justify-center rounded-lg transition-colors',
-                        isSubActive
-                          ? 'text-(--background-color)'
-                          : 'text-(--secondary-color) group-hover/sub:text-(--main-color)',
-                      )}
-                    >
+                    <span className='flex h-6 w-6 shrink-0 items-center justify-center rounded-lg'>
                       {sub.charIcon ? (
                         <span className='text-base leading-none font-bold'>
                           {sub.charIcon}
@@ -605,13 +608,10 @@ const NavLink = memo(
 
     // Sliding indicator style - indicator is rendered separately and animates between items
     if (useSlidingIndicator) {
-      const indicatorClasses = clsx(
-        'h-full w-full rounded-2xl bg-(--main-color)',
-        isDesktopCollapsed
-          ? 'border-b-4 border-(--main-color-accent)'
-          : 'border-b-6 lg:border-b-8 border-(--main-color-accent)',
-      );
-      const activeTextClass = 'text-(--background-color)';
+      const indicatorClasses = 'border-2 border-[#16353a] bg-[#ff9ec7]';
+      // Lún xuống đúng chỗ bóng của ô chưa chọn
+      const activeTextClass =
+        'translate-x-[-3px] translate-y-[3px] border-2 border-transparent text-[#16353a]';
 
       const element = (
         <div
@@ -622,12 +622,10 @@ const NavLink = memo(
             isDesktopCollapsed && hasSubItems ? handleMouseLeave : undefined
           }
           className={clsx(
-            'relative overflow-hidden transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] lg:w-full',
+            'relative pb-[3px] pl-[3px] transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] lg:w-full',
             item.isSubItem && 'max-lg:hidden',
             item.isSubItem &&
-              (isDesktopCollapsed
-                ? 'lg:pointer-events-none lg:max-h-0 lg:opacity-0'
-                : 'lg:max-h-12 lg:opacity-100'),
+              (isDesktopCollapsed ? 'lg:hidden' : 'lg:max-h-12 lg:opacity-100'),
             item.isMobileOnly && 'lg:hidden',
             className,
           )}
@@ -636,17 +634,14 @@ const NavLink = memo(
           {isActive && (
             <motion.div
               layoutId='sidebar-nav-indicator'
-              className='absolute inset-0 rounded-2xl'
-              transition={{
-                type: 'spring',
-                stiffness: 300,
-                damping: 30,
-              }}
-            >
-              <div
-                className={clsx(indicatorClasses, SIDEBAR_ACTIVE_FLOAT_CLASSES)}
-              />
-            </motion.div>
+              className={clsx(
+                'absolute top-[3px] right-[3px] bottom-0 left-0 z-20',
+                indicatorClasses,
+              )}
+              // borderRadius trong style để framer giữ góc bo khi co giãn lúc trượt
+              style={{ borderRadius: 16 }}
+              transition={{ type: 'spring', stiffness: 380, damping: 32 }}
+            />
           )}
           <Link
             href={item.href}
@@ -654,7 +649,9 @@ const NavLink = memo(
             onClick={onClick}
             title={label}
             className={clsx(
-              'group relative z-10 flex rounded-2xl transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]',
+              'group relative flex rounded-2xl transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]',
+              // Nền hồng (z-20) trượt đè lên các ô khác, chữ của mục đang chọn nằm trên nền hồng
+              isActive ? 'z-30' : 'z-10',
               isDesktopCollapsed
                 ? 'lg:w-full lg:flex-col lg:items-center lg:justify-center lg:px-1 lg:py-2'
                 : 'lg:w-full lg:flex-row lg:items-center lg:gap-2.5 lg:px-2.5 lg:py-2',
@@ -663,22 +660,13 @@ const NavLink = memo(
               item.isSubItem && 'lg:pr-4 lg:pl-8',
               (!isMain || item.isSubItem) && 'max-lg:hidden',
               item.isMobileOnly && 'lg:hidden',
-              isActive && SIDEBAR_ACTIVE_FLOAT_CLASSES,
-              isActive
-                ? activeTextClass
-                : 'text-(--secondary-color) hover:bg-(--card-color) hover:text-(--main-color)',
+              isActive ? activeTextClass : inkRowClasses(tone, false),
             )}
           >
             <span
               className={clsx(
                 'flex shrink-0 items-center justify-center rounded-xl transition-colors duration-200',
                 isDesktopCollapsed ? 'h-7 w-7' : 'h-9 w-9',
-                !isActive &&
-                  !(isDesktopCollapsed && isMain) &&
-                  'lg:text-(--main-color)',
-                !isActive &&
-                  isDesktopCollapsed &&
-                  'text-(--secondary-color) group-hover:text-(--main-color)',
               )}
             >
               {renderIcon()}
@@ -697,10 +685,8 @@ const NavLink = memo(
             {isDesktopCollapsed && hasSubItems && (
               <ChevronRight
                 className={clsx(
-                  'mt-0.5 h-2.5 w-2.5 shrink-0 transition-transform duration-200 max-lg:hidden',
-                  isActive
-                    ? 'text-(--background-color)'
-                    : 'text-(--secondary-color)/70 group-hover:translate-x-0.5 group-hover:text-(--main-color)',
+                  'absolute top-1/2 right-1 h-3 w-3 -translate-y-1/2 transition-transform duration-200 max-lg:hidden',
+                  'text-[#16353a]/70 group-hover:translate-x-0.5',
                 )}
               />
             )}
@@ -760,10 +746,8 @@ const NavLink = memo(
           {isDesktopCollapsed && hasSubItems && (
             <ChevronRight
               className={clsx(
-                'mt-0.5 h-2.5 w-2.5 shrink-0 transition-transform duration-200 max-lg:hidden',
-                isActive
-                  ? 'text-(--background-color)'
-                  : 'text-(--secondary-color)/70 group-hover:translate-x-0.5 group-hover:text-(--main-color)',
+                'absolute top-1/2 right-1 h-3 w-3 -translate-y-1/2 transition-transform duration-200 max-lg:hidden',
+                'text-[#16353a]/70 group-hover:translate-x-0.5',
               )}
             />
           )}
@@ -1313,16 +1297,16 @@ const Sidebar = () => {
               </div>
 
               {/* Drawer Scrollable Content */}
-              <div className='flex-1 space-y-1 overflow-y-auto px-3 py-3'>
+              <div className='flex-1 space-y-2 overflow-y-auto px-3 py-3'>
                 {/* Main Navigation Items */}
-                <div className='space-y-1'>
+                <div className='space-y-2'>
                   {mainNavItems
                     .filter(item => !item.isSubItem && !item.isMobileOnly)
                     .map(item => {
                       const active = isItemActive(item);
                       const hasSub = item.subItems && item.subItems.length > 0;
                       return (
-                        <div key={item.href} className='space-y-1'>
+                        <div key={item.href} className='space-y-2'>
                           <Link
                             href={item.href}
                             prefetch={false}
@@ -1331,18 +1315,13 @@ const Sidebar = () => {
                               setIsMobileDrawerOpen(false);
                             }}
                             className={clsx(
-                              'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold transition-all',
-                              active
-                                ? 'border-b-2 border-(--main-color-accent) bg-(--main-color) text-(--background-color) shadow-sm'
-                                : 'text-(--secondary-color) hover:bg-(--background-color) hover:text-(--main-color)',
+                              'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-extrabold',
+                              inkRowClasses('big', active),
                             )}
                           >
                             <span
                               className={clsx(
                                 'flex size-8 shrink-0 items-center justify-center rounded-lg font-bold',
-                                active
-                                  ? 'text-(--background-color)'
-                                  : 'text-(--main-color)',
                               )}
                             >
                               {item.charIcon ? (
@@ -1360,7 +1339,7 @@ const Sidebar = () => {
 
                           {/* Sub-items if available (e.g. Kanji Search, ThamKanji) */}
                           {hasSub && (
-                            <div className='ml-6 space-y-1 border-l-2 border-(--border-color)/50 pl-3'>
+                            <div className='mr-5 ml-6 space-y-2 border-l-2 border-(--border-color)/50 pl-3'>
                               {item.subItems!.map(sub => {
                                 const subActive = isActive(sub.href);
                                 const SubIcon = sub.icon;
@@ -1374,10 +1353,8 @@ const Sidebar = () => {
                                       setIsMobileDrawerOpen(false);
                                     }}
                                     className={clsx(
-                                      'flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition-all',
-                                      subActive
-                                        ? 'border-b-2 border-(--main-color-accent) bg-(--main-color) text-(--background-color)'
-                                        : 'text-(--secondary-color) hover:bg-(--background-color) hover:text-(--main-color)',
+                                      'flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-xs font-extrabold',
+                                      inkRowClasses('small', subActive),
                                     )}
                                   >
                                     {sub.charIcon ? (
@@ -1423,7 +1400,7 @@ const Sidebar = () => {
                         : FlaskConical;
 
                   return (
-                    <div key={section.titleKey} className='space-y-1 pt-3'>
+                    <div key={section.titleKey} className='space-y-2 pt-3'>
                       <button
                         type='button'
                         onClick={onToggle}
@@ -1444,7 +1421,7 @@ const Sidebar = () => {
                       </button>
 
                       {(!section.collapsible || isExpanded) && (
-                        <div className='space-y-1 pl-1'>
+                        <div className='mr-5 space-y-2 pl-1'>
                           {section.items.map(item => {
                             const active = isActive(item.href);
                             const ItemIcon = item.icon;
@@ -1463,10 +1440,8 @@ const Sidebar = () => {
                                   setIsMobileDrawerOpen(false);
                                 }}
                                 className={clsx(
-                                  'flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-semibold transition-all',
-                                  active
-                                    ? 'border-b-2 border-(--main-color-accent) bg-(--main-color) text-(--background-color) shadow-sm'
-                                    : 'text-(--secondary-color) hover:bg-(--background-color) hover:text-(--main-color)',
+                                  'flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-extrabold',
+                                  inkRowClasses('small', active),
                                 )}
                               >
                                 <span className='flex size-7 shrink-0 items-center justify-center rounded-lg'>
@@ -1504,13 +1479,11 @@ const Sidebar = () => {
                     setIsMobileDrawerOpen(false);
                   }}
                   className={clsx(
-                    'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold transition-all',
-                    isActive('/profile')
-                      ? 'border-b-2 border-(--main-color-accent) bg-(--main-color) text-(--background-color)'
-                      : 'text-(--secondary-color) hover:bg-(--background-color) hover:text-(--main-color)',
+                    'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-extrabold',
+                    inkRowClasses('big', isActive('/profile')),
                   )}
                 >
-                  <span className='flex size-8 shrink-0 items-center justify-center rounded-lg text-(--main-color)'>
+                  <span className='flex size-8 shrink-0 items-center justify-center rounded-lg'>
                     <User className='size-5' />
                   </span>
                   <span>{t('profile' as any)}</span>
@@ -1567,7 +1540,8 @@ const Sidebar = () => {
         <div
           className={clsx(
             'max-lg:contents',
-            'lg:flex lg:w-full lg:flex-1 lg:flex-col lg:gap-1 lg:overflow-x-hidden lg:overflow-y-auto lg:pr-0.5',
+            'lg:flex lg:w-full lg:flex-1 lg:flex-col lg:gap-1 lg:overflow-x-hidden lg:overflow-y-auto',
+            'scrollbar-none',
           )}
         >
           {/* Main Navigation - with sliding indicator */}
@@ -1715,7 +1689,8 @@ const Sidebar = () => {
           <button
             onClick={toggleDesktopSidebarCollapse}
             className={clsx(
-              'group flex cursor-pointer items-center rounded-2xl text-(--secondary-color) transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] hover:bg-(--card-color) hover:text-(--main-color)',
+              'group flex cursor-pointer items-center rounded-2xl font-extrabold',
+              inkRowClasses('big', false),
               isDesktopSidebarCollapsed
                 ? 'w-full flex-col justify-center gap-0.5 px-1 py-2'
                 : 'w-full gap-2.5 px-2.5 py-2',
