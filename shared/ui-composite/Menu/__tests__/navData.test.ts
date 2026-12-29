@@ -11,6 +11,7 @@ describe('findActiveHref', () => {
     expect(findActiveHref('/kanjipro')).toBe('/kanjipro');
     expect(findActiveHref('/hoc-tap')).toBe('/hoc-tap');
     expect(findActiveHref('/lo-trinh')).toBe('/lo-trinh');
+    expect(findActiveHref('/khoa-hoc')).toBe('/khoa-hoc');
   });
 
   it('only matches home exactly', () => {

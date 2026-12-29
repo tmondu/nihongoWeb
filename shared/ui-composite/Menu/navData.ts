@@ -31,6 +31,8 @@ export interface NavLinkItem {
   charIcon?: string;
   /** Quick links shown as small chips under the item */
   levels?: { href: string; label: string }[];
+  /** Nhãn viết thẳng, dùng khi không muốn đưa vào file dịch */
+  label?: string;
 }
 
 export interface NavGroup {
@@ -181,6 +183,15 @@ export const NAV_ZONES: NavZone[] = [
   },
 ];
 
+// Mục khóa học riêng: dòng riêng trên menu, chỉ hiện khi người dùng có quyền.
+// Nhãn viết thẳng để file dịch (gửi cho mọi người) không lộ mục này.
+export const COURSES_LINK: NavLinkItem = {
+  href: '/khoa-hoc',
+  labelKey: 'courses',
+  label: 'Khóa học',
+  icon: GraduationCap,
+};
+
 export const zoneHrefs = (zone: NavZone): string[] => [
   ...(zone.href ? [zone.href] : []),
   ...zone.columns
@@ -193,6 +204,7 @@ const ALL_HREFS = [
   HOME_LINK.href,
   PREFERENCES_LINK.href,
   PROFILE_LINK.href,
+  COURSES_LINK.href,
   ...NAV_ZONES.flatMap(zoneHrefs),
 ];
 

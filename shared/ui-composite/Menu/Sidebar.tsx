@@ -16,11 +16,13 @@ import {
 import { Link, usePathname, useRouter } from '@/core/i18n/routing';
 import { useInputPreferences } from '@/features/Preferences';
 import { useClick } from '@/shared/hooks/generic/useAudio';
+import { useCourseAccess } from '@/shared/hooks/generic/useCourseAccess';
 import { removeLocaleFromPath } from '@/shared/utils/pathUtils';
 import { DesktopNavLink, DesktopNavZone } from './DesktopNavItem';
 import {
   findActiveHref,
   HOME_LINK,
+  COURSES_LINK,
   NAV_ZONES,
   PREFERENCES_LINK,
   PROFILE_LINK,
@@ -69,6 +71,8 @@ const Sidebar = () => {
   const activePatternStyle = isSidebarPatternEnabled
     ? (SIDEBAR_PATTERNS[sidebarPattern]?.style ?? SIDEBAR_PATTERNS.none.style)
     : SIDEBAR_PATTERNS.none.style;
+
+  const hasCourses = useCourseAccess();
 
   // Đổi trang thì đóng menu (cập nhật ngay trong render, không cần effect)
   const [previousPathname, setPreviousPathname] = useState(pathname);
@@ -152,7 +156,7 @@ const Sidebar = () => {
       )}
     >
       {item.icon && <item.icon className='size-5 shrink-0' />}
-      <span>{getLabel(item.labelKey)}</span>
+      <span>{item.label ?? getLabel(item.labelKey)}</span>
     </Link>
   );
 
@@ -160,7 +164,7 @@ const Sidebar = () => {
     <DesktopNavLink
       href={item.href}
       icon={item.icon ?? User}
-      label={getLabel(item.labelKey)}
+      label={item.label ?? getLabel(item.labelKey)}
       isActive={activeHref === item.href}
       isCollapsed={isCollapsed}
       onClick={playClick}
@@ -338,6 +342,7 @@ const Sidebar = () => {
                   );
                 })}
 
+                {hasCourses && renderDrawerLink(COURSES_LINK)}
                 {renderDrawerLink(PREFERENCES_LINK)}
               </nav>
 
@@ -400,6 +405,7 @@ const Sidebar = () => {
               onNavigate={playClick}
             />
           ))}
+          {hasCourses && renderDesktopLink(COURSES_LINK)}
           {renderDesktopLink(PREFERENCES_LINK)}
         </nav>
 
