@@ -48,9 +48,10 @@ export function NavGroupList({
   getLabel,
   onNavigate,
 }: NavGroupListProps) {
+  // Mỗi nhóm một khung riêng, tên nhóm là nhãn dán đè lên mép trên khung
   return (
-    <div>
-      <p className='mb-1 px-2.5 text-[11px] font-bold tracking-wider text-(--main-color) uppercase'>
+    <div className='relative rounded-2xl border-2 border-[#16353a] bg-[#fffaf3] px-2.5 pt-5 pb-3'>
+      <p className='absolute -top-3 left-3 rounded-md border-2 border-[#16353a] bg-[#c9b8ff] px-2 py-0.5 text-[10px] font-extrabold tracking-wider text-[#16353a] uppercase'>
         {getLabel(group.titleKey)}
       </p>
       <ul className='space-y-2'>

@@ -236,10 +236,10 @@ export function DesktopNavZone({
         onCloseAutoFocus={e => {
           if (!openedByKeyboard.current) e.preventDefault();
         }}
-        className='flex max-h-(--radix-popover-content-available-height) w-auto gap-4 overflow-y-auto rounded-2xl border border-(--border-color) bg-(--card-color) p-3 text-(--foreground-color) shadow-2xl'
+        className='flex max-h-(--radix-popover-content-available-height) w-auto gap-4 overflow-y-auto rounded-2xl border border-(--border-color) bg-(--card-color) p-3 pt-6 text-(--foreground-color) shadow-2xl'
       >
         {zone.columns.map(column => (
-          <div key={column[0].titleKey} className='w-48 space-y-3'>
+          <div key={column[0].titleKey} className='w-52 space-y-6'>
             {column.map(group => (
               <NavGroupList
                 key={group.titleKey}

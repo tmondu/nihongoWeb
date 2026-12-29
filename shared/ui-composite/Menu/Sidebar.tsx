@@ -284,16 +284,22 @@ const Sidebar = () => {
                   );
                   return (
                     <div key={zone.labelKey}>
-                      <div className='flex items-center gap-1 text-[#16353a]'>
+                      {/* Một khung nút phủ cả nhãn lẫn nút sổ xuống */}
+                      <div
+                        className={clsx(
+                          'flex items-stretch rounded-xl',
+                          inkRowClasses(
+                            'big',
+                            !!zone.href && activeHref === zone.href,
+                          ),
+                        )}
+                      >
                         {zone.href ? (
                           <Link
                             href={zone.href}
                             prefetch={false}
                             onClick={navigateFromDrawer}
-                            className={clsx(
-                              rowClass,
-                              inkRowClasses('big', activeHref === zone.href),
-                            )}
+                            className={rowClass}
                           >
                             {rowContent}
                           </Link>
@@ -301,10 +307,7 @@ const Sidebar = () => {
                           <button
                             type='button'
                             onClick={toggle}
-                            className={clsx(
-                              rowClass,
-                              inkRowClasses('big', false),
-                            )}
+                            className={rowClass}
                           >
                             {rowContent}
                           </button>
@@ -314,7 +317,7 @@ const Sidebar = () => {
                           aria-expanded={isOpen}
                           aria-label={getLabel(zone.labelKey)}
                           onClick={toggle}
-                          className='flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-xl'
+                          className='flex shrink-0 cursor-pointer items-center justify-center rounded-r-xl border-l-2 border-[#16353a]/25 px-3'
                         >
                           <ChevronDown
                             className={clsx(
@@ -326,7 +329,7 @@ const Sidebar = () => {
                       </div>
 
                       {isOpen && (
-                        <div className='ml-5 space-y-3 border-l-2 border-(--border-color)/50 py-2 pl-2'>
+                        <div className='ml-5 space-y-6 border-l-2 border-(--border-color)/50 pt-5 pb-2 pl-2'>
                           {zone.columns.flat().map(group => (
                             <NavGroupList
                               key={group.titleKey}
