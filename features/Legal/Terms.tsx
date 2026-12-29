@@ -7,8 +7,8 @@ const TermsOfService = () => {
   return (
     <LegalLayout
       icon={<ScrollText className='size-6' />}
-      title='Terms of Service'
-      lastUpdated='April 8, 2026'
+      title='Điều khoản sử dụng'
+      lastUpdated='29/12/2026'
     >
       <PostWrapper textContent={termsOfService} />
     </LegalLayout>
@@ -16,4 +16,3 @@ const TermsOfService = () => {
 };
 
 export default TermsOfService;
-

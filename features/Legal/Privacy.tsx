@@ -7,8 +7,8 @@ const PrivacyPolicy = () => {
   return (
     <LegalLayout
       icon={<Cookie className='size-6' />}
-      title='Privacy Policy'
-      lastUpdated='April 8, 2026'
+      title='Chính sách quyền riêng tư'
+      lastUpdated='29/12/2026'
     >
       <PostWrapper textContent={privacyPolicy} />
     </LegalLayout>
@@ -16,4 +16,3 @@ const PrivacyPolicy = () => {
 };
 
 export default PrivacyPolicy;
-

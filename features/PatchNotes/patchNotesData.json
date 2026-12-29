@@ -1,9 +1,30 @@
 [
   {
-    "version": "0.0.1",
-    "date": "August 3, 2026",
+    "version": "2.0.0",
+    "date": "December 29, 2026",
     "changes": [
-      "Comming soon..."
+      "Giao diện mới: menu chia thành Học tập & Trải nghiệm và Lộ trình chuyên sâu, mỗi nhóm có trang tổng hợp riêng",
+      "Nút menu kiểu mới, có hiệu ứng trượt khi chuyển mục",
+      "Trang chủ gọn hơn: thanh tìm kiếm Kanji, từ vựng và bảng vẽ tay",
+      "Ô đổi hoa văn nền sidebar thiết kế lại, thu gọn sẵn trên điện thoại",
+      "Viết lại Điều khoản, Chính sách quyền riêng tư và Bảo mật"
+    ]
+  },
+  {
+    "version": "1.2.0",
+    "date": "December 28, 2026",
+    "changes": [
+      "Lớp học: chọn theo kì thi (12/2026, 07/2027), video của kì đã kết thúc được ẩn",
+      "Bảo vệ video: đường dẫn chỉ được trả về khi mở từng bài, có giới hạn số bài mở mỗi ngày"
+    ]
+  },
+  {
+    "version": "1.1.0",
+    "date": "December 1, 2026",
+    "changes": [
+      "Thêm đề thi JLPT N4 và trang Giải đề",
+      "Thêm biểu mẫu bài kiểm tra (/form) do giáo viên tạo",
+      "Nút chọn Ngữ pháp và Chữa đề trong Lớp học có hiệu ứng trượt"
     ]
   }
 ]

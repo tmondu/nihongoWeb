@@ -62,6 +62,7 @@ PThamSS is organised by feature: app/, features/, shared/, core/. Keep business 
 
 - Keep logic in `features/`. No cross-feature internals.
 - Avoid circular deps. Use path aliases.
+- **Private courses stay secret.** The "Khóa học" section (`/khoa-hoc`, `features/Courses`, `can_access_courses`) is visible only to users granted by an admin. Never mention it, or any change to it, in public places: patch notes (`features/PatchNotes/patchNotesData.json`), Terms/Privacy/Security pages (`shared/utils/legal/*`), SEO metadata, sitemap, announcements or other user-facing notices.
 
 ### Do's / Don'ts (short)
 

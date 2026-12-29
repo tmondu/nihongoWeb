@@ -16,7 +16,6 @@ import {
   ChevronUp,
   PenTool,
   ExternalLink,
-  Languages,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { toKana, toRomaji } from 'wanakana';
@@ -43,6 +42,7 @@ import {
 } from '@/features/Vocabulary';
 import { parseFuriganaSegments } from '@/shared/utils/furigana';
 import { cardBorderStyles } from '@/shared/utils/styles';
+import { inkRowClasses } from '@/shared/ui-composite/Menu/NavZoneLinks';
 import {
   scoreKanjiMatch,
   scoreVocabMatch,
@@ -295,7 +295,7 @@ export default function HomeSearchHub() {
     <div className='flex w-full max-w-4xl flex-col gap-6'>
       {/* Search Bar Container */}
       <div className='flex flex-col gap-3'>
-        <div className='relative flex items-center rounded-2xl border-2 border-(--border-color) bg-(--card-color) p-2 shadow-sm transition-all focus-within:border-(--main-color) focus-within:ring-4 focus-within:ring-(--main-color)/15'>
+        <div className='relative flex items-center rounded-2xl border border-(--border-color)/70 bg-(--card-color) p-2 shadow-xs transition-all focus-within:border-(--main-color)/40 focus-within:shadow-md'>
           <Search className='ml-2 h-5 w-5 shrink-0 text-(--secondary-color)/60' />
           <input
             ref={inputRef}
@@ -337,10 +337,8 @@ export default function HomeSearchHub() {
                 setShowCanvas(prev => !prev);
               }}
               className={clsx(
-                'flex cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-bold transition-all select-none',
-                showCanvas
-                  ? 'border-(--main-color) bg-(--main-color) text-(--background-color)'
-                  : 'border-(--border-color) bg-(--background-color) text-(--secondary-color) hover:border-(--main-color) hover:text-(--main-color)',
+                'flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-extrabold select-none',
+                inkRowClasses('small', showCanvas),
               )}
               title={showCanvas ? 'Thu gọn bảng vẽ' : 'Mở bảng vẽ Kanji'}
             >
@@ -659,73 +657,31 @@ export default function HomeSearchHub() {
           )}
         </div>
       ) : (
-        /* Empty State: Quick Suggestions and Guides */
-        <div className='flex flex-col gap-6'>
-          {/* Quick Suggestions */}
-          <div className='flex flex-col gap-3 rounded-2xl border-2 border-(--border-color) bg-(--card-color) p-4 shadow-sm'>
-            <span className='pl-1 text-xs font-bold tracking-wider text-(--secondary-color)/70 uppercase'>
-              Gợi ý tra cứu phổ biến
+        /* Empty State: gợi ý tra nhanh + một dòng hướng dẫn */
+        <div className='flex flex-col gap-3 pl-1'>
+          <div className='flex flex-wrap items-center gap-2.5'>
+            <span className='text-xs font-extrabold text-(--secondary-color)'>
+              Thử tra:
             </span>
-            <div className='flex flex-wrap gap-2'>
-              {SUGGESTED_QUERIES.map(item => (
-                <button
-                  key={item.text}
-                  type='button'
-                  onClick={() => handleQuickTagClick(item.text)}
-                  className='flex cursor-pointer items-center gap-1.5 rounded-full border border-(--border-color) bg-(--background-color) px-3.5 py-1.5 text-xs text-(--secondary-color) transition-all hover:border-(--main-color) hover:bg-(--card-color) hover:text-(--main-color) active:scale-95'
-                >
-                  <span className='font-bold text-(--main-color)'>
-                    {item.text}
-                  </span>
-                  <span className='opacity-60'>({item.label})</span>
-                </button>
-              ))}
-            </div>
+            {SUGGESTED_QUERIES.map(item => (
+              <button
+                key={item.text}
+                type='button'
+                onClick={() => handleQuickTagClick(item.text)}
+                title={item.label}
+                className={clsx(
+                  'cursor-pointer rounded-lg px-2.5 py-1 text-sm font-extrabold',
+                  inkRowClasses('small', false),
+                )}
+              >
+                {item.text}
+              </button>
+            ))}
           </div>
-
-          {/* Quick Guidance Cards */}
-          <div className='grid grid-cols-1 gap-4 md:grid-cols-3'>
-            <div className='flex flex-col gap-2.5 rounded-2xl border border-(--border-color) bg-(--card-color) p-4 transition-all hover:border-(--main-color)/50'>
-              <div className='flex h-9 w-9 items-center justify-center rounded-xl bg-orange-500/10 text-orange-500'>
-                <PenTool size={18} />
-              </div>
-              <h4 className='text-sm font-bold text-(--foreground-color)'>
-                1. Bảng vẽ tay cảm ứng
-              </h4>
-              <p className='text-xs leading-relaxed text-(--secondary-color)/80'>
-                Vẽ chữ Kanji trực tiếp bằng chuột hoặc chạm vuốt trên điện
-                thoại. Hệ thống nhận diện nét vẽ và đưa ra gợi ý tức thì.
-              </p>
-            </div>
-
-            <div className='flex flex-col gap-2.5 rounded-2xl border border-(--border-color) bg-(--card-color) p-4 transition-all hover:border-(--main-color)/50'>
-              <div className='flex h-9 w-9 items-center justify-center rounded-xl bg-blue-500/10 text-blue-500'>
-                <Languages size={18} />
-              </div>
-              <h4 className='text-sm font-bold text-(--foreground-color)'>
-                2. Âm Hán-Việt & nghĩa
-              </h4>
-              <p className='text-xs leading-relaxed text-(--secondary-color)/80'>
-                Gõ tìm kiếm bằng âm Hán-Việt (như <code>nhat</code>,{' '}
-                <code>thuy</code>, <code>tam</code>) hoặc nghĩa tiếng Việt để
-                tìm Kanji tương ứng.
-              </p>
-            </div>
-
-            <div className='flex flex-col gap-2.5 rounded-2xl border border-(--border-color) bg-(--card-color) p-4 transition-all hover:border-(--main-color)/50'>
-              <div className='flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-500'>
-                <BookOpen size={18} />
-              </div>
-              <h4 className='text-sm font-bold text-(--foreground-color)'>
-                3. Từ vựng & Romaji
-              </h4>
-              <p className='text-xs leading-relaxed text-(--secondary-color)/80'>
-                Nhập từ vựng bằng chữ Hán, Hiragana hoặc Romaji (như{' '}
-                <code>taberu</code>, <code>gakkou</code>) để tra cứu từ N5 đến
-                N1.
-              </p>
-            </div>
-          </div>
+          <p className='text-xs text-(--secondary-color)/80'>
+            Gõ Kanji, âm Hán-Việt (<code>nhat</code>), Romaji (
+            <code>taberu</code>) hoặc mở bảng vẽ để viết chữ.
+          </p>
         </div>
       )}
 

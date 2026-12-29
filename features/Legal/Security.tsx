@@ -7,8 +7,8 @@ const SecurityPolicy = () => {
   return (
     <LegalLayout
       icon={<FileLock2 className='size-6' />}
-      title='Security Policy'
-      lastUpdated='April 8, 2026'
+      title='Chính sách bảo mật'
+      lastUpdated='29/12/2026'
     >
       <PostWrapper textContent={securityPolicy} />
     </LegalLayout>
@@ -16,4 +16,3 @@ const SecurityPolicy = () => {
 };
 
 export default SecurityPolicy;
-
