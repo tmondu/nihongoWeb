@@ -12,6 +12,7 @@ interface UserRow extends RowDataPacket {
   is_approved: number;
   can_watch_video: number;
   can_do_test: number;
+  can_access_courses: number;
   level: string;
   is_admin: number;
   created_at: string;
@@ -43,7 +44,7 @@ export async function GET(request: NextRequest) {
     const activeCount = activeCountRows[0]?.cnt ?? 0;
 
     let sql = `
-      SELECT id, sbd, email, display_name, is_approved, can_watch_video, can_do_test, level, is_admin, created_at, deleted_at 
+      SELECT id, sbd, email, display_name, is_approved, can_watch_video, can_do_test, can_access_courses, level, is_admin, created_at, deleted_at 
       FROM users 
       WHERE ${isTrash ? 'deleted_at IS NOT NULL' : 'deleted_at IS NULL'}
     `;
@@ -78,6 +79,7 @@ export async function PUT(request: NextRequest) {
       isAdmin,
       canWatchVideo,
       canDoTest,
+      canAccessCourses,
       level,
       sbd,
       action,
@@ -141,6 +143,10 @@ export async function PUT(request: NextRequest) {
     if (canDoTest !== undefined) {
       updates.push('can_do_test = ?');
       values.push(canDoTest ? 1 : 0);
+    }
+    if (canAccessCourses !== undefined) {
+      updates.push('can_access_courses = ?');
+      values.push(canAccessCourses ? 1 : 0);
     }
     if (isAdmin !== undefined) {
       updates.push('is_admin = ?');

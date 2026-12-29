@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { verifyJwt, verifyPassword, hashPassword } from '@/shared/utils/auth';
 import { getDbPool } from '@/shared/infra/server/db';
 import { RowDataPacket } from 'mysql2';
+import { hasCourseAccess } from '@/features/Courses/lib/courseAccess';
 
 export async function GET(request: NextRequest) {
   const adminSession = request.cookies.get('ptham_admin_session')?.value;
@@ -58,7 +59,7 @@ export async function GET(request: NextRequest) {
   try {
     const pool = getDbPool();
     const [users] = await pool.execute<RowDataPacket[]>(
-      'SELECT id, sbd, email, display_name, name_updated_at, is_approved, can_watch_video, can_do_test, level, is_admin, is_verified, created_at FROM users WHERE id = ?',
+      'SELECT id, sbd, email, display_name, name_updated_at, is_approved, can_watch_video, can_do_test, level, is_admin, is_verified, can_access_courses, created_at FROM users WHERE id = ?',
       [payload.userId as number],
     );
 
@@ -77,6 +78,15 @@ export async function GET(request: NextRequest) {
       }
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
+
+    // Chỉ thêm khóa khi có quyền, người dùng thường không thấy field này.
+    // Tính trước khi cookie admin (tự đặt được) ghi đè is_admin.
+    const canAccessCourses = hasCourseAccess({
+      can_access_courses: user.can_access_courses,
+      is_admin: user.is_admin,
+    });
+    delete user.can_access_courses;
+    if (canAccessCourses) user.can_access_courses = true;
 
     if (adminSession) {
       user.is_admin = 1;

@@ -159,6 +159,14 @@ export function getDbPool(): Pool {
       });
 
     pool
+      .execute(
+        'ALTER TABLE `users` ADD COLUMN `can_access_courses` TINYINT(1) NOT NULL DEFAULT 0',
+      )
+      .catch(() => {
+        // ignore if column already exists
+      });
+
+    pool
       .execute('ALTER TABLE `kanjis` ADD COLUMN `examples` JSON DEFAULT NULL')
       .catch(() => {
         // ignore if column already exists

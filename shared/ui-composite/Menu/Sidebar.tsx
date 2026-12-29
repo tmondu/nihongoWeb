@@ -32,7 +32,9 @@ import {
   Puzzle,
   Map as MapIcon,
   MessageCircle,
+  GraduationCap,
 } from 'lucide-react';
+import { useCourseAccess } from '@/shared/hooks/generic/useCourseAccess';
 import clsx from 'clsx';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useClick } from '@/shared/hooks/generic/useAudio';
@@ -96,6 +98,18 @@ type NavSection = {
 // ============================================================================
 // Navigation Data
 // ============================================================================
+
+// Mục khóa học riêng: chỉ chèn vào menu khi người dùng có quyền.
+// Nhãn viết thẳng (không qua file dịch) để file dịch gửi cho mọi người không lộ mục này.
+const COURSES_NAV_ITEM: NavItem = {
+  href: '/khoa-hoc',
+  labelKey: 'Khóa học',
+  icon: GraduationCap,
+};
+const withCourses = (items: NavItem[]): NavItem[] =>
+  items.flatMap(item =>
+    item.href === '/classroom' ? [item, COURSES_NAV_ITEM] : [item],
+  );
 
 const mainNavItems: NavItem[] = [
   { href: '/', labelKey: 'home', icon: House },
@@ -820,6 +834,9 @@ const Sidebar = () => {
   const { hotkeysOn } = useInputPreferences();
   const { playClick } = useClick();
 
+  const hasCourses = useCourseAccess();
+  const navItems = hasCourses ? withCourses(mainNavItems) : mainNavItems;
+
   const getMenuLabel = (key: string): string => {
     try {
       if (t.has && !t.has(key as any)) {
@@ -1300,7 +1317,7 @@ const Sidebar = () => {
               <div className='flex-1 space-y-2 overflow-y-auto px-3 py-3'>
                 {/* Main Navigation Items */}
                 <div className='space-y-2'>
-                  {mainNavItems
+                  {navItems
                     .filter(item => !item.isSubItem && !item.isMobileOnly)
                     .map(item => {
                       const active = isItemActive(item);
@@ -1551,7 +1568,7 @@ const Sidebar = () => {
               'lg:flex lg:w-full lg:flex-col lg:gap-1',
             )}
           >
-            {mainNavItems.map(item =>
+            {navItems.map(item =>
               !isDesktopSidebarCollapsed && INLINE_GROUPS.has(item.labelKey) ? (
                 <div key={item.href} className='flex w-full flex-col gap-1'>
                   <SectionHeader

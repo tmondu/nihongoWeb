@@ -41,6 +41,13 @@ export function getDbPool(): mysql.Pool {
       .catch(() => {
         // Ignore if column already exists
       });
+    pool
+      .execute(
+        'ALTER TABLE `users` ADD COLUMN `can_access_courses` TINYINT(1) NOT NULL DEFAULT 0',
+      )
+      .catch(() => {
+        // ignore if column already exists
+      });
     (async () => {
       await pool.execute(`
         CREATE TABLE IF NOT EXISTS \`users\` (

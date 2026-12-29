@@ -27,6 +27,7 @@ interface UserRecord {
   is_approved: number;
   can_watch_video: number;
   can_do_test?: number;
+  can_access_courses?: number;
   level: string;
   is_admin: number;
   created_at: string;
@@ -242,6 +243,27 @@ export default function AdminUsersPage() {
         body: JSON.stringify({
           userId: user.id,
           canDoTest: user.can_do_test === 1 ? 0 : 1,
+        }),
+      });
+      if (res.ok) {
+        await fetchUsers(true);
+      }
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setActionLoading(null);
+    }
+  };
+
+  const handleToggleCourses = async (user: UserRecord) => {
+    try {
+      setActionLoading(user.id);
+      const res = await fetch('/api/users', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userId: user.id,
+          canAccessCourses: user.can_access_courses === 1 ? 0 : 1,
         }),
       });
       if (res.ok) {
@@ -836,6 +858,20 @@ export default function AdminUsersPage() {
                             title='Cấp hoặc chặn quyền làm bài test đầu vào'
                           >
                             {user.can_do_test === 1 ? 'Khóa Test' : 'Cấp Test'}
+                          </button>
+                          <button
+                            disabled={actionLoading !== null}
+                            onClick={() => handleToggleCourses(user)}
+                            className={`flex cursor-pointer items-center gap-1 rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors ${
+                              user.can_access_courses === 1
+                                ? 'bg-rose-500/10 text-rose-400 hover:bg-rose-500/20'
+                                : 'bg-sky-500/10 text-sky-400 hover:bg-sky-500/20'
+                            }`}
+                            title='Cấp hoặc thu quyền vào mục khóa học riêng (người khác không thấy mục này)'
+                          >
+                            {user.can_access_courses === 1
+                              ? 'Thu Khóa học'
+                              : 'Cấp Khóa học'}
                           </button>
                           <button
                             disabled={actionLoading !== null}
