@@ -1,5 +1,9 @@
 {
   "menu": {
+    "zoneStudy": "Learn & Explore",
+    "zoneAdvanced": "Advanced Path",
+    "groupLearn": "Study",
+    "groupYours": "Yours",
     "home": "Home",
     "kana": "Kana",
     "kanji": "Kanji",

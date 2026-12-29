@@ -73,6 +73,8 @@ export default async function proxy(request: NextRequest) {
     canonicalPath === '/reset-password';
   const isPublicPage =
     canonicalPath === '/' ||
+    canonicalPath === '/hoc-tap' ||
+    canonicalPath === '/lo-trinh' ||
     canonicalPath === '/about' ||
     canonicalPath === '/privacy' ||
     canonicalPath === '/terms' ||
